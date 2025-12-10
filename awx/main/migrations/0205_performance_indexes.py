@@ -63,13 +63,6 @@ class Migration(migrations.Migration):
                 fields=["inventory", "name"], name="main_group_inv_name_idx"
             ),
         ),
-        # Index for Job job_template - common filter for job lists
-        migrations.AddIndex(
-            model_name="job",
-            index=models.Index(
-                fields=["job_template", "-created"], name="main_job_jt_created_idx"
-            ),
-        ),
         # Index for JobEvent job + counter - used for event pagination
         migrations.AddIndex(
             model_name="jobevent",
