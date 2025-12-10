@@ -522,11 +522,11 @@ CACHES = {
     "default": {
         "BACKEND": "awx.main.cache.AWXRedisCache",
         "LOCATION": "unix:///var/run/redis/redis.sock?db=1",
-        "OPTIONS": {
-            "CONNECTION_POOL_KWARGS": {
-                "max_connections": 50,  # Connection pool for better performance
-            },
-        },
+        # "OPTIONS": {
+        #     "CONNECTION_POOL_KWARGS": {
+        #         "max_connections": 50,
+        #     },
+        # },
     }
 }
 
