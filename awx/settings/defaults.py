@@ -25,6 +25,10 @@ DATABASES = {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": os.path.join(BASE_DIR, "awx.sqlite3"),
         "ATOMIC_REQUESTS": True,
+        # Keep database connections open for 10 minutes to reduce connection overhead
+        "CONN_MAX_AGE": 600,
+        # Health check connections before reuse (Django 4.1+)
+        "CONN_HEALTH_CHECKS": True,
         "TEST": {
             # Test database cannot be :memory: for inventory tests.
             "NAME": os.path.join(BASE_DIR, "awx_test.sqlite3")
@@ -217,19 +221,21 @@ MAX_WEBSOCKET_EVENT_RATE = 30
 LOCAL_STDOUT_EXPIRE_TIME = 2592000
 
 # The number of processes spawned by the callback receiver to process job
-# events into the database
-JOB_EVENT_WORKERS = 4
+# events into the database. Scale with available CPU cores for better throughput.
+JOB_EVENT_WORKERS = 8
 
 # The number of seconds to buffer callback receiver bulk
 # writes in memory before flushing via JobEvent.objects.bulk_create()
-JOB_EVENT_BUFFER_SECONDS = 1
+# Reduced for faster event throughput
+JOB_EVENT_BUFFER_SECONDS = 0.5
 
 # The interval at which callback receiver statistics should be
 # recorded
 JOB_EVENT_STATISTICS_INTERVAL = 5
 
 # The maximum size of the job event worker queue before requests are blocked
-JOB_EVENT_MAX_QUEUE_SIZE = 10000
+# Increased for handling large playbook runs
+JOB_EVENT_MAX_QUEUE_SIZE = 20000
 
 # The number of job events to migrate per-transaction when moving from int -> bigint
 JOB_EVENT_MIGRATION_CHUNK_SIZE = 1000000
@@ -251,11 +257,13 @@ SUBSYSTEM_METRICS_INTERVAL_SAVE_TO_REDIS = 2
 SUBSYSTEM_METRICS_TASK_MANAGER_RECORD_INTERVAL = 15
 
 # The maximum allowed jobs to start on a given task manager cycle
-START_TASK_LIMIT = 100
+# Increased from 100 for better throughput with large job backlogs
+START_TASK_LIMIT = 200
 
 # Time out task managers if they take longer than this many seconds, plus TASK_MANAGER_TIMEOUT_GRACE_PERIOD
 # We have the grace period so the task manager can bail out before the timeout.
-TASK_MANAGER_TIMEOUT = 300
+# Increased from 300 to allow processing of more jobs per cycle
+TASK_MANAGER_TIMEOUT = 450
 TASK_MANAGER_TIMEOUT_GRACE_PERIOD = 60
 TASK_MANAGER_LOCK_TIMEOUT = TASK_MANAGER_TIMEOUT + TASK_MANAGER_TIMEOUT_GRACE_PERIOD
 
@@ -514,6 +522,11 @@ CACHES = {
     "default": {
         "BACKEND": "awx.main.cache.AWXRedisCache",
         "LOCATION": "unix:///var/run/redis/redis.sock?db=1",
+        "OPTIONS": {
+            "CONNECTION_POOL_KWARGS": {
+                "max_connections": 50,  # Connection pool for better performance
+            },
+        },
     }
 }
 
@@ -871,7 +884,7 @@ LOGGING = {
         "py.warnings": {"handlers": ["console"]},
         "awx": {
             "handlers": ["console", "file", "tower_warnings", "external_logger"],
-            "level": "DEBUG",
+            "level": "INFO",  # Changed from DEBUG for better performance
         },
         "awx.conf": {"handlers": ["null"], "level": "WARNING"},
         "awx.conf.settings": {"handlers": ["null"], "level": "WARNING"},
@@ -929,14 +942,17 @@ LOGGING = {
             "level": "DEBUG",
             "propagate": False,
         },
-        "social": {"handlers": ["console", "file", "tower_warnings"], "level": "DEBUG"},
+        "social": {
+            "handlers": ["console", "file", "tower_warnings"],
+            "level": "INFO",
+        },  # Changed from DEBUG
         "system_tracking_migrations": {
             "handlers": ["console", "file", "tower_warnings"],
-            "level": "DEBUG",
+            "level": "INFO",  # Changed from DEBUG
         },
         "rbac_migrations": {
             "handlers": ["console", "file", "tower_warnings"],
-            "level": "DEBUG",
+            "level": "INFO",  # Changed from DEBUG
         },
         "dispatcherd": {"handlers": ["dispatcher", "console"], "level": "INFO"},
     },

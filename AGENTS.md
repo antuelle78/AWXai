@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This repository contains AWX (Ansible Tower) configuration files. Agents should follow these guidelines when operating here.
+This repository contains AWX (Ansible Tower). Agents should follow these guidelines when operating here.
 
 ## Build/Lint/Test Commands
 
