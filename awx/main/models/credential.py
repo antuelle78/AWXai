@@ -809,9 +809,9 @@ def load_credentials():
         vmware_cred.inputs = {
             "fields": [
                 {
-                    "id": "host",
+                    "id": "hostname",
                     "type": "string",
-                    "label": "vCenter Host",
+                    "label": "vCenter Hostname",
                     "help_text": "The vCenter server hostname or IP address",
                 },
                 {
@@ -848,17 +848,17 @@ def load_credentials():
                     "help_text": "Whether to validate SSL certificates",
                 },
             ],
-            "required": ["host", "username", "password"],
+            "required": ["hostname", "username", "password"],
         }
         vmware_cred.injectors = {
             "env": {
-                "VMWARE_HOST": "{{ host }}",
+                "VMWARE_HOST": "{{ hostname }}",
                 "VMWARE_USER": "{{ username }}",
                 "VMWARE_PASSWORD": "{{ password }}",
                 "VMWARE_VALIDATE_CERTS": "{{ validate_certs }}",
             },
             "extra_vars": {
-                "vsphere_host": "{{ host }}",
+                "vsphere_host": "{{ hostname }}",
                 "vsphere_username": "{{ username }}",
                 "vsphere_password": "{{ password }}",
                 "vsphere_domain": "{{ domain }}",
