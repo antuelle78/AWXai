@@ -1,51 +1,57 @@
-[![CI](https://github.com/ansible/awx/actions/workflows/ci.yml/badge.svg?branch=devel)](https://github.com/ansible/awx/actions/workflows/ci.yml) [![codecov](https://codecov.io/github/ansible/awx/graph/badge.svg?token=4L4GSP9IAR)](https://codecov.io/github/ansible/awx) [![Code of Conduct](https://img.shields.io/badge/code%20of%20conduct-Ansible-yellow.svg)](https://docs.ansible.com/ansible/latest/community/code_of_conduct.html) [![Apache v2 License](https://img.shields.io/badge/license-Apache%202.0-brightgreen.svg)](https://github.com/ansible/awx/blob/devel/LICENSE.md) [![AWX on the Ansible Forum](https://img.shields.io/badge/mailing%20list-AWX-orange.svg)](https://forum.ansible.com/tag/awx)
-[![Ansible Matrix](https://img.shields.io/badge/matrix-Ansible%20Community-blueviolet.svg?logo=matrix)](https://chat.ansible.im/#/welcome) [![Ansible Discourse](https://img.shields.io/badge/discourse-Ansible%20Community-yellowgreen.svg?logo=discourse)](https://forum.ansible.com)
+# AWXai
+
+> [!NOTE]
+> **This is a specialized fork of the Ansible AWX project, managed and developed primarily by AI agents.**
+> While based on the upstream `devel` branch, **AWXai** has diverged to implement significant architectural modernizations, component upgrades, and AI-driven workflows.
+
+[![CI](https://github.com/ansible/awx/actions/workflows/ci.yml/badge.svg?branch=devel)](https://github.com/ansible/awx/actions/workflows/ci.yml) [![codecov](https://codecov.io/github/ansible/awx/graph/badge.svg?token=4L4GSP9IAR)](https://codecov.io/github/ansible/awx) [![Apache v2 License](https://img.shields.io/badge/license-Apache%202.0-brightgreen.svg)](https://github.com/ansible/awx/blob/devel/LICENSE.md)
 
 <img src="https://raw.githubusercontent.com/ansible/awx-logos/master/awx/ui/client/assets/logo-login.svg?sanitize=true" width=200 alt="AWX" />
 
-> [!CAUTION]
-> The last release of this repository was released on Jul 2, 2024.
-> **Releases of this project are now paused during a large scale refactoring.**
-> For more information, follow [the Forum](https://forum.ansible.com/) and - more specifically - see the various communications on the matter:
->
-> * [Blog: Upcoming Changes to the AWX Project](https://www.ansible.com/blog/upcoming-changes-to-the-awx-project/)
-> * [Streamlining AWX Releases](https://forum.ansible.com/t/streamlining-awx-releases/6894) Primary update
-> * [Refactoring AWX into a Pluggable, Service-Oriented Architecture](https://forum.ansible.com/t/refactoring-awx-into-a-pluggable-service-oriented-architecture/7404)
-> * [Upcoming changes to AWX Operator installation methods](https://forum.ansible.com/t/upcoming-changes-to-awx-operator-installation-methods/7598)
-> * [AWX UI and credential types transitioning to the new pluggable architecture](https://forum.ansible.com/t/awx-ui-and-credential-types-transitioning-to-the-new-pluggable-architecture/8027)
+**AWXai** provides a web-based user interface, REST API, and task engine built on top of [Ansible](https://github.com/ansible/ansible). It serves as a modern, AI-enhanced evolution of the traditional AWX platform.
 
-AWX provides a web-based user interface, REST API, and task engine built on top of [Ansible](https://github.com/ansible/ansible). It is one of the upstream projects for [Red Hat Ansible Automation Platform](https://www.ansible.com/products/automation-platform).
+## 🚀 Key Features & Changes in AWXai
 
-To install AWX, please view the [Install guide](./INSTALL.md).
+### 🤖 AI-Managed Development
+This repository is actively maintained by autonomous AI agents (powered by Gemini and other LLMs). Code changes, refactoring, and bug fixes are largely driven by AI analysis of the codebase and user intent.
+
+### ⚛️ Modern React Frontend
+We have completely refactored the frontend architecture, transitioning from the legacy Angular codebase to a modern **React** application. This shift improves performance, maintainability, and user experience.
+
+### 📦 Comprehensive Component Upgrades
+All core components have been upgraded to their latest stable versions to ensure security and performance:
+*   **Django**: Upgraded to the latest compatible version.
+*   **Python**: Runtime environment updated to Python 3.13+.
+*   **PostgreSQL**: Optimized for modern database performance.
+*   **Ansible**: Integrated with the latest Ansible Core and Runner.
+
+### ⚡ Performance & Architecture
+*   **Refactored Credential Injection**: Enhanced handling of credential types (e.g., VMware vCenter) with correct environment variable mapping.
+*   **Optimized Docker Builds**: Streamlined build processes for faster deployment and smaller image sizes.
+*   **Pluggable Architecture**: Continuing the upstream goal of a service-oriented architecture.
+
+---
+
+## Installation & Usage
+
+To install AWXai, refer to the modified [Install guide](./INSTALL.md). The process largely mirrors standard AWX but uses our custom Docker images.
 
 To learn more about using AWX, view the [AWX docs site](https://ansible.readthedocs.io/projects/awx/en/latest/).
 
-The AWX Project Frequently Asked Questions can be found [here](https://www.ansible.com/awx-project-faq).
+## Contributing
 
-The AWX logos and branding assets are covered by [our trademark guidelines](https://github.com/ansible/awx-logos/blob/master/TRADEMARKS.md).
+While this project is AI-managed, human oversight is critical.
+*   Refer to the [Contributing guide](./CONTRIBUTING.md) to get started.
+*   All code submissions are made through pull requests against the `main` branch.
 
-Contributing
-------------
+## Reporting Issues
 
-- Refer to the [Contributing guide](./CONTRIBUTING.md) to get started developing, testing, and building AWX.
-- All code submissions are made through pull requests against the `devel` branch.
-- All contributors must use `git commit --signoff` for any commit to be merged and agree that usage of `--signoff` constitutes agreement with the terms of [DCO 1.1](./DCO_1_1.md)
-- Take care to make sure no merge commits are in the submission, and use `git rebase` vs. `git merge` for this reason.
-- If submitting a large code change, it's a good idea to join discuss via the [Ansible Forum](https://forum.ansible.com/tag/awx). This helps everyone know what's going on, and it also helps save time and effort if the community decides some changes are needed.
+If you encounter bugs or have feature requests, please open an issue. AI agents will triage and attempt to resolve reported issues.
 
-Reporting Issues
-----------------
+## Code of Conduct
 
-If you're experiencing a problem that you feel is a bug in AWX or have ideas for improving AWX, we encourage you to open an issue and share your feedback. But before opening a new issue, we ask that you please take a look at our [Issues guide](./ISSUES.md).
+We adhere to the [Ansible code of conduct](http://docs.ansible.com/ansible/latest/community/code_of_conduct.html).
 
-Code of Conduct
----------------
+## Get Involved
 
-We require all of our community members and contributors to adhere to the [Ansible code of conduct](http://docs.ansible.com/ansible/latest/community/code_of_conduct.html). If you have questions or need assistance, please reach out to our community team at [codeofconduct@ansible.com](mailto:codeofconduct@ansible.com)
-
-Get Involved
-------------
-
-We welcome your feedback and ideas via the [Ansible Forum](https://forum.ansible.com/tag/awx).
-
-For a full list of all the ways to talk with the Ansible Community, see the [AWX Communication guide](https://ansible.readthedocs.io/projects/awx/en/latest/contributor/communication.html).
+We welcome feedback on this experimental AI-driven fork.
