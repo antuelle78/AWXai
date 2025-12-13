@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - devel
+      - main
       - release_*
       - feature_*
       - stable-*
@@ -29,12 +30,6 @@ jobs:
           - image-name: awx
             make-target: awx-kube-buildx
     steps:
-
-      - name: Skipping build of awx image for non-awx repository
-        run: |
-          echo "Skipping build of awx image for non-awx repository"
-          exit 0
-        if: matrix.build-targets.image-name == 'awx' && !endsWith(github.repository, '/awx')
 
       - uses: actions/checkout@v4
         with:

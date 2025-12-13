@@ -46,7 +46,9 @@ ui/src: $(UI_DIR)/src
 ## True target for ui/src.
 $(UI_DIR)/src:
 	@echo "=== Setting up $(UI_DIR)/src ==="
-	@if [ ! -z "$(UI_LOCAL)" ]; then \
+	@if [ -f "$(UI_DIR)/src/package.json" ]; then \
+		echo "=== UI source found in $(UI_DIR)/src, skipping clone/link ==="; \
+	elif [ ! -z "$(UI_LOCAL)" ]; then \
 		if [ -d $(UI_DIR)/src ]; then \
 			if [ "$$(readlink $(UI_DIR)/src)" = "$(UI_LOCAL)" ]; then \
 				echo "SKIP: ui/src. $(UI_DIR)/src already linked to $(UI_LOCAL)."; \

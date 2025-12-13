@@ -11,6 +11,7 @@ on:
   push:
     branches:
       - devel  # needed to publish code coverage post-merge
+      - main
 jobs:
   common-tests:
     name: ${{ matrix.tests.name }}
