@@ -855,9 +855,11 @@ def load_credentials():
                 "VMWARE_HOST": "{{ hostname }}",
                 "VMWARE_USER": "{{ username }}",
                 "VMWARE_PASSWORD": "{{ password }}",
+                "VMWARE_PORT": "{{ port }}",
                 "VMWARE_VALIDATE_CERTS": "{{ validate_certs }}",
             },
             "extra_vars": {
+                "hostname": "{{ hostname }}",
                 "vsphere_host": "{{ hostname }}",
                 "vsphere_username": "{{ username }}",
                 "vsphere_password": "{{ password }}",
