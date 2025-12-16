@@ -78,90 +78,145 @@ from .workflow_approval_template import urls as workflow_approval_template_urls
 from .workflow_approval import urls as workflow_approval_urls
 from .analytics import urls as analytics_urls
 from .receptor_address import urls as receptor_address_urls
+from .authenticator import (
+    urls as authenticator_urls,
+    authenticator_map_urls,
+    authenticator_plugin_urls,
+)
 
 v2_urls = [
-    re_path(r'^$', ApiV2RootView.as_view(), name='api_v2_root_view'),
-    re_path(r'^credential_types/', include(credential_type_urls)),
-    re_path(r'^credential_input_sources/', include(credential_input_source_urls)),
-    re_path(r'^hosts/(?P<pk>[0-9]+)/ansible_facts/$', HostAnsibleFactsDetail.as_view(), name='host_ansible_facts_detail'),
-    re_path(r'^jobs/(?P<pk>[0-9]+)/credentials/$', JobCredentialsList.as_view(), name='job_credentials_list'),
-    re_path(r'^job_templates/(?P<pk>[0-9]+)/credentials/$', JobTemplateCredentialsList.as_view(), name='job_template_credentials_list'),
-    re_path(r'^schedules/preview/$', SchedulePreview.as_view(), name='schedule_rrule'),
-    re_path(r'^schedules/zoneinfo/$', ScheduleZoneInfo.as_view(), name='schedule_zoneinfo'),
-    re_path(r'^metrics/$', MetricsView.as_view(), name='metrics_view'),
-    re_path(r'^ping/$', ApiV2PingView.as_view(), name='api_v2_ping_view'),
-    re_path(r'^config/$', ApiV2ConfigView.as_view(), name='api_v2_config_view'),
-    re_path(r'^config/subscriptions/$', ApiV2SubscriptionView.as_view(), name='api_v2_subscription_view'),
-    re_path(r'^config/attach/$', ApiV2AttachView.as_view(), name='api_v2_attach_view'),
-    re_path(r'^me/$', UserMeList.as_view(), name='user_me_list'),
-    re_path(r'^dashboard/$', DashboardView.as_view(), name='dashboard_view'),
-    re_path(r'^dashboard/graphs/jobs/$', DashboardJobsGraphView.as_view(), name='dashboard_jobs_graph_view'),
-    re_path(r'^mesh_visualizer/', MeshVisualizer.as_view(), name='mesh_visualizer_view'),
-    re_path(r'^settings/', include('awx.conf.urls')),
-    re_path(r'^instances/', include(instance_urls)),
-    re_path(r'^instance_groups/', include(instance_group_urls)),
-    re_path(r'^schedules/', include(schedule_urls)),
-    re_path(r'^organizations/', include(organization_urls)),
-    re_path(r'^users/', include(user_urls)),
-    re_path(r'^execution_environments/', include(execution_environment_urls)),
-    re_path(r'^projects/', include(project_urls)),
-    re_path(r'^project_updates/', include(project_update_urls)),
-    re_path(r'^teams/', include(team_urls)),
-    re_path(r'^inventories/', include(inventory_urls)),
-    re_path(r'^constructed_inventories/', include(constructed_inventory_urls)),
-    re_path(r'^hosts/', include(host_urls)),
-    re_path(r'^host_metrics/', include(host_metric_urls)),
-    re_path(r'^host_metric_summary_monthly/$', HostMetricSummaryMonthlyList.as_view(), name='host_metric_summary_monthly_list'),
-    re_path(r'^groups/', include(group_urls)),
-    re_path(r'^inventory_sources/', include(inventory_source_urls)),
-    re_path(r'^inventory_updates/', include(inventory_update_urls)),
-    re_path(r'^credentials/', include(credential_urls)),
-    re_path(r'^roles/', include(role_urls)),
-    re_path(r'^job_templates/', include(job_template_urls)),
-    re_path(r'^jobs/', include(job_urls)),
-    re_path(r'^job_host_summaries/', include(job_host_summary_urls)),
-    re_path(r'^job_events/', include(job_event_urls)),
-    re_path(r'^ad_hoc_commands/', include(ad_hoc_command_urls)),
-    re_path(r'^ad_hoc_command_events/', include(ad_hoc_command_event_urls)),
-    re_path(r'^system_job_templates/', include(system_job_template_urls)),
-    re_path(r'^system_jobs/', include(system_job_urls)),
-    re_path(r'^notification_templates/', include(notification_template_urls)),
-    re_path(r'^notifications/', include(notification_urls)),
-    re_path(r'^workflow_job_templates/', include(workflow_job_template_urls)),
-    re_path(r'^workflow_jobs/', include(workflow_job_urls)),
-    re_path(r'^labels/', include(label_urls)),
-    re_path(r'^workflow_job_template_nodes/', include(workflow_job_template_node_urls)),
-    re_path(r'^workflow_job_nodes/', include(workflow_job_node_urls)),
-    re_path(r'^unified_job_templates/$', UnifiedJobTemplateList.as_view(), name='unified_job_template_list'),
-    re_path(r'^unified_jobs/$', UnifiedJobList.as_view(), name='unified_job_list'),
-    re_path(r'^activity_stream/', include(activity_stream_urls)),
-    re_path(rf'^{AWX_ANALYTICS_API_PREFIX}/', include(analytics_urls)),
-    re_path(r'^workflow_approval_templates/', include(workflow_approval_template_urls)),
-    re_path(r'^workflow_approvals/', include(workflow_approval_urls)),
-    re_path(r'^bulk/$', BulkView.as_view(), name='bulk'),
-    re_path(r'^bulk/host_create/$', BulkHostCreateView.as_view(), name='bulk_host_create'),
-    re_path(r'^bulk/host_delete/$', BulkHostDeleteView.as_view(), name='bulk_host_delete'),
-    re_path(r'^bulk/job_launch/$', BulkJobLaunchView.as_view(), name='bulk_job_launch'),
-    re_path(r'^receptor_addresses/', include(receptor_address_urls)),
+    re_path(r"^$", ApiV2RootView.as_view(), name="api_v2_root_view"),
+    re_path(r"^credential_types/", include(credential_type_urls)),
+    re_path(r"^credential_input_sources/", include(credential_input_source_urls)),
+    re_path(
+        r"^hosts/(?P<pk>[0-9]+)/ansible_facts/$",
+        HostAnsibleFactsDetail.as_view(),
+        name="host_ansible_facts_detail",
+    ),
+    re_path(
+        r"^jobs/(?P<pk>[0-9]+)/credentials/$",
+        JobCredentialsList.as_view(),
+        name="job_credentials_list",
+    ),
+    re_path(
+        r"^job_templates/(?P<pk>[0-9]+)/credentials/$",
+        JobTemplateCredentialsList.as_view(),
+        name="job_template_credentials_list",
+    ),
+    re_path(r"^schedules/preview/$", SchedulePreview.as_view(), name="schedule_rrule"),
+    re_path(
+        r"^schedules/zoneinfo/$", ScheduleZoneInfo.as_view(), name="schedule_zoneinfo"
+    ),
+    re_path(r"^metrics/$", MetricsView.as_view(), name="metrics_view"),
+    re_path(r"^ping/$", ApiV2PingView.as_view(), name="api_v2_ping_view"),
+    re_path(r"^config/$", ApiV2ConfigView.as_view(), name="api_v2_config_view"),
+    re_path(
+        r"^config/subscriptions/$",
+        ApiV2SubscriptionView.as_view(),
+        name="api_v2_subscription_view",
+    ),
+    re_path(r"^config/attach/$", ApiV2AttachView.as_view(), name="api_v2_attach_view"),
+    re_path(r"^me/$", UserMeList.as_view(), name="user_me_list"),
+    re_path(r"^dashboard/$", DashboardView.as_view(), name="dashboard_view"),
+    re_path(
+        r"^dashboard/graphs/jobs/$",
+        DashboardJobsGraphView.as_view(),
+        name="dashboard_jobs_graph_view",
+    ),
+    re_path(
+        r"^mesh_visualizer/", MeshVisualizer.as_view(), name="mesh_visualizer_view"
+    ),
+    re_path(r"^settings/", include("awx.conf.urls")),
+    re_path(r"^instances/", include(instance_urls)),
+    re_path(r"^instance_groups/", include(instance_group_urls)),
+    re_path(r"^schedules/", include(schedule_urls)),
+    re_path(r"^organizations/", include(organization_urls)),
+    re_path(r"^users/", include(user_urls)),
+    re_path(r"^execution_environments/", include(execution_environment_urls)),
+    re_path(r"^projects/", include(project_urls)),
+    re_path(r"^project_updates/", include(project_update_urls)),
+    re_path(r"^teams/", include(team_urls)),
+    re_path(r"^inventories/", include(inventory_urls)),
+    re_path(r"^constructed_inventories/", include(constructed_inventory_urls)),
+    re_path(r"^hosts/", include(host_urls)),
+    re_path(r"^host_metrics/", include(host_metric_urls)),
+    re_path(
+        r"^host_metric_summary_monthly/$",
+        HostMetricSummaryMonthlyList.as_view(),
+        name="host_metric_summary_monthly_list",
+    ),
+    re_path(r"^groups/", include(group_urls)),
+    re_path(r"^inventory_sources/", include(inventory_source_urls)),
+    re_path(r"^inventory_updates/", include(inventory_update_urls)),
+    re_path(r"^credentials/", include(credential_urls)),
+    re_path(r"^roles/", include(role_urls)),
+    re_path(r"^job_templates/", include(job_template_urls)),
+    re_path(r"^jobs/", include(job_urls)),
+    re_path(r"^job_host_summaries/", include(job_host_summary_urls)),
+    re_path(r"^job_events/", include(job_event_urls)),
+    re_path(r"^ad_hoc_commands/", include(ad_hoc_command_urls)),
+    re_path(r"^ad_hoc_command_events/", include(ad_hoc_command_event_urls)),
+    re_path(r"^system_job_templates/", include(system_job_template_urls)),
+    re_path(r"^system_jobs/", include(system_job_urls)),
+    re_path(r"^notification_templates/", include(notification_template_urls)),
+    re_path(r"^notifications/", include(notification_urls)),
+    re_path(r"^workflow_job_templates/", include(workflow_job_template_urls)),
+    re_path(r"^workflow_jobs/", include(workflow_job_urls)),
+    re_path(r"^labels/", include(label_urls)),
+    re_path(r"^workflow_job_template_nodes/", include(workflow_job_template_node_urls)),
+    re_path(r"^workflow_job_nodes/", include(workflow_job_node_urls)),
+    re_path(
+        r"^unified_job_templates/$",
+        UnifiedJobTemplateList.as_view(),
+        name="unified_job_template_list",
+    ),
+    re_path(r"^unified_jobs/$", UnifiedJobList.as_view(), name="unified_job_list"),
+    re_path(r"^activity_stream/", include(activity_stream_urls)),
+    re_path(rf"^{AWX_ANALYTICS_API_PREFIX}/", include(analytics_urls)),
+    re_path(r"^workflow_approval_templates/", include(workflow_approval_template_urls)),
+    re_path(r"^workflow_approvals/", include(workflow_approval_urls)),
+    re_path(r"^bulk/$", BulkView.as_view(), name="bulk"),
+    re_path(
+        r"^bulk/host_create/$", BulkHostCreateView.as_view(), name="bulk_host_create"
+    ),
+    re_path(
+        r"^bulk/host_delete/$", BulkHostDeleteView.as_view(), name="bulk_host_delete"
+    ),
+    re_path(r"^bulk/job_launch/$", BulkJobLaunchView.as_view(), name="bulk_job_launch"),
+    re_path(r"^receptor_addresses/", include(receptor_address_urls)),
+    re_path(r"^authenticators/", include(authenticator_urls)),
+    re_path(r"^authenticator_maps/", include(authenticator_map_urls)),
+    re_path(r"^authenticator_plugins/", include(authenticator_plugin_urls)),
 ]
 
 
-app_name = 'api'
+app_name = "api"
 
 # Import schema views (needed for both development and testing)
 from awx.api.schema import schema_view, swagger_ui_view, redoc_view
 
 urlpatterns = [
-    re_path(r'^$', ApiRootView.as_view(), name='api_root_view'),
-    re_path(r'^(?P<version>(v2))/', include(v2_urls)),
-    re_path(r'^login/$', LoggedLoginView.as_view(template_name='rest_framework/login.html', extra_context={'inside_login_context': True}), name='login'),
-    re_path(r'^logout/$', LoggedLogoutView.as_view(next_page='/api/', redirect_field_name='next'), name='logout'),
+    re_path(r"^$", ApiRootView.as_view(), name="api_root_view"),
+    re_path(r"^(?P<version>(v2))/", include(v2_urls)),
+    re_path(
+        r"^login/$",
+        LoggedLoginView.as_view(
+            template_name="rest_framework/login.html",
+            extra_context={"inside_login_context": True},
+        ),
+        name="login",
+    ),
+    re_path(
+        r"^logout/$",
+        LoggedLogoutView.as_view(next_page="/api/", redirect_field_name="next"),
+        name="logout",
+    ),
     # Schema endpoints (available in all modes for API documentation and testing)
-    re_path(r'^schema/$', schema_view, name='schema-json'),
-    re_path(r'^docs/$', swagger_ui_view, name='schema-swagger-ui'),
-    re_path(r'^redoc/$', redoc_view, name='schema-redoc'),
+    re_path(r"^schema/$", schema_view, name="schema-json"),
+    re_path(r"^docs/$", swagger_ui_view, name="schema-swagger-ui"),
+    re_path(r"^redoc/$", redoc_view, name="schema-redoc"),
 ]
 
 from awx.api.urls.debug import urls as debug_urls
 
-urlpatterns += [re_path(r'^debug/', include(debug_urls))]
+urlpatterns += [re_path(r"^debug/", include(debug_urls))]

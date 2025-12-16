@@ -16,10 +16,25 @@ from ansible_base.lib.utils.models import prevent_search
 from ansible_base.lib.utils.models import user_summary_fields
 
 # AWX
-from awx.main.models.base import BaseModel, PrimordialModel, accepts_json, VERBOSITY_CHOICES  # noqa
-from awx.main.models.unified_jobs import UnifiedJob, UnifiedJobTemplate, StdoutMaxBytesExceeded  # noqa
+from awx.main.models.base import (
+    BaseModel,
+    PrimordialModel,
+    accepts_json,
+    VERBOSITY_CHOICES,
+)  # noqa
+from awx.main.models.unified_jobs import (
+    UnifiedJob,
+    UnifiedJobTemplate,
+    StdoutMaxBytesExceeded,
+)  # noqa
 from awx.main.models.organization import Organization, Team, UserSessionMembership  # noqa
-from awx.main.models.credential import Credential, CredentialType, CredentialInputSource, ManagedCredentialType, build_safe_env  # noqa
+from awx.main.models.credential import (
+    Credential,
+    CredentialType,
+    CredentialInputSource,
+    ManagedCredentialType,
+    build_safe_env,
+)  # noqa
 from awx.main.models.projects import Project, ProjectUpdate  # noqa
 from awx.main.models.receptor_address import ReceptorAddress  # noqa
 from awx.main.models.inventory import (  # noqa
@@ -83,7 +98,11 @@ from awx.main.models.mixins import (  # noqa
     TaskManagerProjectUpdateMixin,
     TaskManagerUnifiedJobMixin,
 )
-from awx.main.models.notifications import Notification, NotificationTemplate, JobNotificationMixin  # noqa
+from awx.main.models.notifications import (
+    Notification,
+    NotificationTemplate,
+    JobNotificationMixin,
+)  # noqa
 from awx.main.models.label import Label  # noqa
 from awx.main.models.workflow import (  # noqa
     WorkflowJob,
@@ -94,22 +113,32 @@ from awx.main.models.workflow import (  # noqa
     WorkflowApproval,
     WorkflowApprovalTemplate,
 )
+from awx.main.models.authenticator import (  # noqa
+    Authenticator,
+    AuthenticatorMap,
+    get_authenticator_plugin,
+    get_all_authenticator_plugins,
+)
 
 
 # Add custom methods to User model for permissions checks.
 from django.contrib.auth.models import User  # noqa
-from awx.main.access import get_user_queryset, check_user_access, check_user_access_with_errors  # noqa
+from awx.main.access import (
+    get_user_queryset,
+    check_user_access,
+    check_user_access_with_errors,
+)  # noqa
 
 
-User.add_to_class('get_queryset', get_user_queryset)
-User.add_to_class('can_access', check_user_access)
-User.add_to_class('can_access_with_errors', check_user_access_with_errors)
-User.add_to_class('resource', AnsibleResourceField(primary_key_field="id"))
-User.add_to_class('summary_fields', user_summary_fields)
+User.add_to_class("get_queryset", get_user_queryset)
+User.add_to_class("can_access", check_user_access)
+User.add_to_class("can_access_with_errors", check_user_access_with_errors)
+User.add_to_class("resource", AnsibleResourceField(primary_key_field="id"))
+User.add_to_class("summary_fields", user_summary_fields)
 
 
 def convert_jsonfields():
-    if connection.vendor != 'postgresql':
+    if connection.vendor != "postgresql":
         return
 
     # fmt: off
@@ -145,7 +174,7 @@ def convert_jsonfields():
     with connection.cursor() as cursor:
         for table, pkfield, columns in fields:
             # Do the renamed old columns still exist?  If so, run the task.
-            old_columns = ','.join(f"'{column}_old'" for column in columns)
+            old_columns = ",".join(f"'{column}_old'" for column in columns)
             cursor.execute(
                 f"""
                 select count(1) from information_schema.columns
@@ -165,8 +194,8 @@ def cleanup_created_modified_by(sender, **kwargs):
     # handle cascades for reverse foreign keys on the polymorphic base model
     # https://github.com/django-polymorphic/django-polymorphic/issues/229
     for cls in (UnifiedJobTemplate, UnifiedJob):
-        cls.objects.filter(created_by=kwargs['instance']).update(created_by=None)
-        cls.objects.filter(modified_by=kwargs['instance']).update(modified_by=None)
+        cls.objects.filter(created_by=kwargs["instance"]).update(created_by=None)
+        cls.objects.filter(modified_by=kwargs["instance"]).update(modified_by=None)
 
 
 pre_delete.connect(cleanup_created_modified_by, sender=User)
@@ -177,24 +206,31 @@ def created(user):
     return user.date_joined
 
 
-User.add_to_class('created', created)
+User.add_to_class("created", created)
 
 
 def get_system_auditor_role():
     rd, created = RoleDefinition.objects.get_or_create(
-        name='Platform Auditor', defaults={'description': 'Migrated singleton role giving read permission to everything'}
+        name="Platform Auditor",
+        defaults={
+            "description": "Migrated singleton role giving read permission to everything"
+        },
     )
     if created:
-        rd.permissions.add(*list(permission_registry.permission_qs.filter(codename__startswith='view')))
+        rd.permissions.add(
+            *list(permission_registry.permission_qs.filter(codename__startswith="view"))
+        )
     return rd
 
 
 @property
 def user_is_system_auditor(user):
-    if not hasattr(user, '_is_system_auditor'):
+    if not hasattr(user, "_is_system_auditor"):
         if user.pk:
             rd = get_system_auditor_role()
-            user._is_system_auditor = RoleUserAssignment.objects.filter(user=user, role_definition=rd).exists()
+            user._is_system_auditor = RoleUserAssignment.objects.filter(
+                user=user, role_definition=rd
+            ).exists()
         else:
             # Odd case where user is unsaved, this should never be relied on
             return False
@@ -209,7 +245,9 @@ def user_is_system_auditor(user, tf):
         # request), we need one to set up the system auditor role
         user.save()
     rd = get_system_auditor_role()
-    assignment = RoleUserAssignment.objects.filter(user=user, role_definition=rd).first()
+    assignment = RoleUserAssignment.objects.filter(
+        user=user, role_definition=rd
+    ).first()
     prior_value = bool(assignment)
     if prior_value != bool(tf):
         if assignment:
@@ -217,11 +255,15 @@ def user_is_system_auditor(user, tf):
         else:
             rd.give_global_permission(user)
         user._is_system_auditor = bool(tf)
-        entry = ActivityStream.objects.create(changes=json.dumps({"is_system_auditor": [prior_value, bool(tf)]}), object1='user', operation='update')
+        entry = ActivityStream.objects.create(
+            changes=json.dumps({"is_system_auditor": [prior_value, bool(tf)]}),
+            object1="user",
+            operation="update",
+        )
         entry.user.add(user)
 
 
-User.add_to_class('is_system_auditor', user_is_system_auditor)
+User.add_to_class("is_system_auditor", user_is_system_auditor)
 
 
 from awx.main.registrar import activity_stream_registrar  # noqa
@@ -255,10 +297,27 @@ activity_stream_registrar.connect(WorkflowJobTemplateNode)
 activity_stream_registrar.connect(WorkflowJob)
 activity_stream_registrar.connect(WorkflowApproval)
 activity_stream_registrar.connect(WorkflowApprovalTemplate)
+activity_stream_registrar.connect(Authenticator)
+activity_stream_registrar.connect(AuthenticatorMap)
 
 # Register models
-permission_registry.register(Project, Team, WorkflowJobTemplate, JobTemplate, Inventory, Organization, Credential, NotificationTemplate, ExecutionEnvironment)
-permission_registry.register(InstanceGroup, parent_field_name=None)  # Not part of an organization
+permission_registry.register(
+    Project,
+    Team,
+    WorkflowJobTemplate,
+    JobTemplate,
+    Inventory,
+    Organization,
+    Credential,
+    NotificationTemplate,
+    ExecutionEnvironment,
+)
+permission_registry.register(
+    InstanceGroup, parent_field_name=None
+)  # Not part of an organization
+permission_registry.register(
+    Authenticator, parent_field_name=None
+)  # Authenticators are global
 
 # prevent API filtering on certain Django-supplied sensitive fields
-prevent_search(User._meta.get_field('password'))
+prevent_search(User._meta.get_field("password"))
